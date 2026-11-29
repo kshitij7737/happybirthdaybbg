@@ -79,7 +79,7 @@
         if (session !== generation) return;
       }
       ctx.textAlign = 'center'; ctx.fillStyle = '#312d29'; ctx.font = 'italic 48px Georgia';
-      ctx.fillText('Pari at twenty-two',260,1565);
+      ctx.fillText('Kanika at 22',260,1565);
       ctx.font = '22px monospace'; ctx.fillText('20 DECEMBER 2026',260,1610);
       strip.src = paper.toDataURL('image/png');
       get('download-strip').href = strip.src;
