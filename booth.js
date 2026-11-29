@@ -112,7 +112,7 @@
       }
       ctx.textAlign = 'center'; ctx.fillStyle = '#312d29'; ctx.font = 'italic 48px Georgia';
       ctx.fillText('Kanika at 22',260,1565);
-      ctx.font = '22px monospace'; ctx.fillText('20 DECEMBER 2026',260,1610);
+      ctx.font = '22px monospace'; ctx.fillText('30 NOVEMBER 2026',260,1610);
       ctx.font = 'italic 24px Georgia';
       ctx.fillText(get('keepsake-caption').value.trim() || 'A little piece of my twenty-second birthday',260,1660,460);
       strip.src = paper.toDataURL('image/png');
