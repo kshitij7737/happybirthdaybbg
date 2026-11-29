@@ -4,6 +4,34 @@
   const video = get('mirror'), status = get('booth-status'), open = get('camera-on');
   const shoot = get('shoot'), stop = get('camera-off'), strip = get('strip-print');
   let generation = 0, stream;
+  let audioContext;
+  function playBeep(frequency = 660) {
+    if (document.querySelector('#sound-toggle')?.getAttribute('aria-pressed') !== 'true') return;
+    try {
+      audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
+      if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+      const oscillator = audioContext.createOscillator(), gain = audioContext.createGain();
+      oscillator.type = 'sine'; oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(.0001, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.12, audioContext.currentTime + .015);
+      gain.gain.exponentialRampToValueAtTime(.0001, audioContext.currentTime + .12);
+      oscillator.connect(gain).connect(audioContext.destination);
+      oscillator.start(); oscillator.stop(audioContext.currentTime + .12);
+    } catch {}
+  }
+  function shutter() {
+    if (document.querySelector('#sound-toggle')?.getAttribute('aria-pressed') !== 'true') return;
+    try {
+      audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
+      const length = Math.floor(audioContext.sampleRate * .13);
+      const buffer = audioContext.createBuffer(1, length, audioContext.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * .16));
+      const source = audioContext.createBufferSource(), filter = audioContext.createBiquadFilter(), gain = audioContext.createGain();
+      source.buffer = buffer; filter.type = 'highpass'; filter.frequency.value = 850; gain.gain.value = .48;
+      source.connect(filter).connect(gain).connect(audioContext.destination); source.start();
+    } catch {}
+  }
   const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
   function closeCamera() {
@@ -60,6 +88,8 @@
         status.textContent = 'Pose ' + (frame + 1) + ' of 4';
         for (let n = 3; n; n--) {
           get('count').textContent = n;
+          status.textContent = 'Photo ' + (frame + 1) + ' of 4 · Smile in ' + n + '…';
+          playBeep(n === 1 ? 880 : 660);
           await pause(1000);
           if (session !== generation) return;
         }
@@ -74,8 +104,10 @@
           pixels.data[i] = pixels.data[i+1] = pixels.data[i+2] = shade;
         }
         ctx.putImageData(pixels,20,y);
-        get('count').textContent = '✓';
-        await pause(250);
+        shutter();
+        get('count').textContent = '📸 Click!';
+        status.textContent = 'Photo ' + (frame + 1) + ' captured!';
+        await pause(650);
         if (session !== generation) return;
       }
       ctx.textAlign = 'center'; ctx.fillStyle = '#312d29'; ctx.font = 'italic 48px Georgia';
